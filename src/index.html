@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar de Vendas — Inteligência Comercial</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>Radar de Vendas</h1>
+        <span id="file-status">Nenhuma planilha carregada</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btn-load-file" class="btn-primary">Carregar Planilha (.xlsx)</button>
+    </div>
+  </header>
+
+  <section class="filters-bar">
+    <div class="filter-group">
+      <label for="filter-filial">Filial / Loja</label>
+      <select id="filter-filial"><option value="ALL">Todas</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="filter-canal">Canal de Venda</label>
+      <select id="filter-canal"><option value="ALL">Todos</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="filter-vendedor">Vendedor</label>
+      <select id="filter-vendedor"><option value="ALL">Todos</option></select>
+    </div>
+    <div class="filter-group">
+      <label for="filter-categoria">Categoria</label>
+      <select id="filter-categoria"><option value="ALL">Todas</option></select>
+    </div>
+    <button id="btn-reset-filters" class="btn-secondary">Limpar Filtros</button>
+  </section>
+
+  <main class="dashboard">
+    <!-- KPIs Principais -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Faturamento Bruto</span>
+        <strong class="kpi-value" id="kpi-faturamento">R$ 0,00</strong>
+        <small class="kpi-sub" id="kpi-pedidos">0 pedidos</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Lucro Líquido Real</span>
+        <strong class="kpi-value" id="kpi-lucro">R$ 0,00</strong>
+        <small class="kpi-sub" id="kpi-margem">Margem média: 0%</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Ticket Médio</span>
+        <strong class="kpi-value" id="kpi-ticket">R$ 0,00</strong>
+        <small class="kpi-sub" id="kpi-desconto">Desconto médio: 0%</small>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Taxa de Troca / Devolução</span>
+        <strong class="kpi-value" id="kpi-devolucao">0%</strong>
+        <small class="kpi-sub" id="kpi-atraso">Entregas atrasadas: 0%</small>
+      </div>
+    </section>
+
+    <!-- Diagnóstico Inteligente: Alertas + Pontos Fortes e Fracos -->
+    <section class="insights-grid">
+      <div class="panel alerts-panel">
+        <div class="panel-header">
+          <h2>Radar de Alertas Operacionais</h2>
+          <span class="badge badge-danger" id="alert-count">0 alertas</span>
+        </div>
+        <div id="alerts-list" class="insights-list"></div>
+      </div>
+
+      <div class="panel swot-panel">
+        <div class="swot-column">
+          <div class="panel-header">
+            <h2 class="text-success">Pontos Fortes Detectados</h2>
+          </div>
+          <ul id="strengths-list" class="swot-list strength"></ul>
+        </div>
+        <div class="swot-column">
+          <div class="panel-header">
+            <h2 class="text-warning">Pontos Fracos & Gargalos</h2>
+          </div>
+          <ul id="weaknesses-list" class="swot-list weakness"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ranking de Lojas, Canais e Vendedores que Mais Vendem -->
+    <section class="rankings-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Lojas / Filiais que Mais Vendem</h2>
+        </div>
+        <div id="top-lojas-list" class="insights-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Canais de Venda que Mais Vendem</h2>
+        </div>
+        <div id="top-canais-list" class="insights-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Ranking de Vendedores (Faturamento & Lucro)</h2>
+        </div>
+        <div id="top-vendedores-list" class="insights-list"></div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="charts-grid">
+      <div class="panel">
+        <h3>Faturamento e Lucro por Categoria</h3>
+        <div class="chart-box"><canvas id="chart-categoria"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Desempenho por Canal de Venda</h3>
+        <div class="chart-box"><canvas id="chart-canal"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Faturamento e Lucro por Vendedor</h3>
+        <div class="chart-box"><canvas id="chart-vendedores"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Motivos de Troca / Devolução & Status</h3>
+        <div class="chart-box"><canvas id="chart-devolucoes"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Tabela de Pedidos Críticos -->
+    <section class="panel table-panel">
+      <div class="panel-header">
+        <h2>Auditoria de Pedidos com Anomalias (Margem Baixa, Atraso, Inadimplência ou Devolução)</h2>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Data</th>
+              <th>Filial</th>
+              <th>Vendedor</th>
+              <th>Produto (SKU)</th>
+              <th>Valor Total</th>
+              <th>Lucro / Margem</th>
+              <th>Status Pgto</th>
+              <th>Status Entrega</th>
+              <th>Diagnóstico do Alerta</th>
+            </tr>
+          </thead>
+          <tbody id="anomalies-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "radar-de-vendas",
+  "version": "1.0.0",
+  "description": "Dashboard analítico e de alertas operacionais de vendas",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
